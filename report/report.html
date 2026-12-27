@@ -4,26 +4,138 @@
   <meta charset="utf-8">
   <title>First trip to second booking: CLM cohort scorecard for repeat travellers</title>
   <style>
-    @page { margin: 18mm; }
-    body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
+    @page { size: A4; margin: 18mm; }
+    body { font: 10.5pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
+    h1 { font: 700 20pt/1.2 Helvetica, Arial, sans-serif; margin: 0 0 6px; letter-spacing: -.01em; }
+    h2 { font: 700 13pt Helvetica, Arial, sans-serif; margin: 22px 0 6px; }
     .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
-    th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    .label { display: inline-block; font: 600 9pt Helvetica, Arial, sans-serif; background: #fbf0d0; color: #753f07; padding: 2px 8px; border-radius: 4px; margin: 8px 0 4px; }
+    .big { font: 700 26pt Helvetica, Arial, sans-serif; color: #b3112e; margin: 10px 0 0; }
+    table { border-collapse: collapse; width: 100%; font: 9pt Helvetica, Arial, sans-serif; margin: 8px 0; }
+    th, td { border-bottom: 1px solid #ddd; padding: 5px 6px; text-align: left; vertical-align: top; }
+    th { background: #f1f4f7; }
+    td.n, th.n { text-align: right; white-space: nowrap; }
     img { max-width: 100%; }
+    blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #d63b45; font-style: italic; }
+    .page { page-break-before: always; }
+    ul, ol { padding-left: 20px; } li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <h1>First trip to second booking: CLM cohort scorecard for repeat travellers</h1>
-  <p class="sub">An independent project on RedBus by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by RedBus.</p>
+  <h1>A cancelled first bus costs the second booking</h1>
+  <p class="sub">First trip to second booking: a CLM cohort scorecard for redBus. An independent project by Aditya Gupta, B.Tech, NSUT. Not affiliated with or endorsed by redBus.</p>
+  <span class="label">Synthetic traveller data, shaped to public facts. Live public reviews and app ratings.</span>
+  <p class="big">12.0% vs 34.4%</p>
+  <p>In a synthetic sample of 15,000 first-time travellers, 12.0% of those whose first bus the operator cancelled booked
+  again within 90 days. Travellers whose first trip went fine booked again at 34.4%.</p>
+
+  <h2>The question</h2>
+  <p>Which first-trip experience predicts whether a new traveller books a second trip within 90 days, and which segment
+  is worth a campaign rupee? redBus sold 141.5 million bus tickets in FY26 and is hiring a CLM Analyst in Bengaluru for
+  SQL, Tableau, Python, cohort and RFM analysis and A/B testing
+  (<a href="https://www.capitalvia.com/explained/how-makemytrip-makes-money-explained/">CapitalVia</a>,
+  <a href="https://www.naukri.com/job-listings-clm-analyst-redbus-bengaluru-1-to-3-years-281026008783">Naukri</a>).
+  Travel is repeat but infrequent, so the first trip decides a lot.</p>
+
+  <h2>The customer</h2>
+  <p>Public reviews put the pain after booking, where the operator is in charge: last-minute cancellations, slow or
+  partial refunds, and support that passes the traveller between redBus and the operator
+  (<a href="https://www.top5india.com/travel-sites/reviews/redbus/">Top5India</a>,
+  <a href="https://www.vouchmeter.com/brand/redbus.in">Vouchmeter</a>).</p>
+  <blockquote>"Almost every time I book a bus through the app, it ends up getting cancelled at the last minute — sometimes just hours before departure."
+  (<a href="https://apps.apple.com/us/app/733712604?see-all=reviews&amp;platform=iphone">App Store review</a>)</blockquote>
+  <p>A new traveller who lives that on trip one does not need a discount code. They need the refund closed and a reason
+  to trust trip two. In the live review sample (30 public redBus reviews, fetched 27 Dec 2026), 15 mention a
+  cancellation first and 4 a refund.</p>
+
+  <h2 class="page">The data</h2>
+  <table>
+    <tr><th>Source</th><th>What</th><th>Use</th></tr>
+    <tr><td>Synthetic (<code>generate_dataset.py</code>, seed 42)</td><td>15,000 first-time travellers, first trips Jan–Jun 2026, every booking to 30 Sep 2026 (24,000+ bookings)</td><td>Cohorts, segments, model</td></tr>
+    <tr><td>App Store India, live</td><td>Star counts for redBus and 4 rival bus apps, 10 reviews each</td><td>Evidence</td></tr>
+    <tr><td>Vouchmeter, live</td><td>20 dated redBus reviews</td><td>Evidence</td></tr>
+  </table>
+  <p>The synthetic data is shaped to public facts: 62% of journeys start in smaller towns
+  (<a href="https://www.linkedin.com/posts/realtynxt_news-realtynxt-busgrowth-activity-7415643850930606080-FEvT">BusTrack summary</a>),
+  and the average fare is ₹960, from $1.60 billion gross bookings over 141.5 million tickets at an assumed ₹85 per dollar.
+  The rates of cancellation, refund trouble and repeat are my assumptions, so the gaps between segments are
+  illustrative. The value is the method: the same SQL runs on real booking tables.</p>
+
+  <h2>Method</h2>
+  <ol>
+    <li><b>First trip and segment (SQL).</b> <code>ROW_NUMBER()</code> picks each traveller's first booking. One segment
+      each, in priority order: operator cancelled, refund trouble (late or partial refund), Primo with no trouble,
+      smaller-town start with no trouble, metro start with no trouble.</li>
+    <li><b>Outcome.</b> A second booking made within 90 days of the first travel date. Day 90 counts, day 91 does not
+      (tested).</li>
+    <li><b>Scorecard.</b> Per segment: travellers, 90-day repeat rate, 90-day spend per traveller, gap to the best segment
+      (window <code>MAX</code>), rank, and the rupee value of +1 pp.</li>
+    <li><b>Sizing.</b> Per 1 lakh first-time travellers: segment share × 1 pp × the segment's 90-day spend per repeater.
+      redBus keeps about 10.2% of it (FY26 take rate).</li>
+    <li><b>Repeat-propensity model (Python).</b> Logistic regression on what is known when trip one ends, against the
+      segment's own repeat rate as the baseline. Trained on January to April first trips, tested on May and June.</li>
+    <li><b>Also:</b> the weekly repeat curve (running total), month-over-month cohort change (<code>LAG</code>), an RFM view
+      (<code>NTILE</code>), and live review themes. 10 named queries in <code>sql/queries.sql</code>.</li>
+  </ol>
+
+  <h2 class="page">Findings</h2>
+  <img src="scorecard.png" alt="90-day second-booking rate by first-trip segment: Primo 45.3%, metro 36.6%, smaller town 30.8%, refund trouble 21.3%, operator cancelled 12.0%">
+  <table>
+    <tr><th>Segment</th><th class="n">Travellers</th><th class="n">Repeat in 90 days</th><th class="n">Spend per traveller</th><th class="n">+1 pp worth per lakh new</th><th>Campaign</th></tr>
+    <tr><td>Primo, no trouble</td><td class="n">1,643</td><td class="n">45.3%</td><td class="n">₹747</td><td class="n">₹1.81 lakh</td><td>Route reminder, no discount</td></tr>
+    <tr><td>Metro, no trouble</td><td class="n">4,629</td><td class="n">36.6%</td><td class="n">₹504</td><td class="n">₹4.25 lakh</td><td>Try Primo on your route</td></tr>
+    <tr><td>Smaller town, no trouble</td><td class="n">7,848</td><td class="n">30.8%</td><td class="n">₹318</td><td class="n">₹5.40 lakh</td><td>Return-trip reminder, boarding point saved</td></tr>
+    <tr><td>Refund trouble</td><td class="n">216</td><td class="n">21.3%</td><td class="n">₹222</td><td class="n">₹0.15 lakh</td><td>Close the refund first, no offer</td></tr>
+    <tr><td>Operator cancelled</td><td class="n">664</td><td class="n">12.0%</td><td class="n">₹138</td><td class="n">₹0.51 lakh</td><td>Apology, refund status, Primo on the same route</td></tr>
+  </table>
+  <ol>
+    <li><b>A cancelled first bus cuts the second booking by about two thirds:</b> 12.0% against 34.4% for a first trip
+      with no trouble. Refund trouble sits in between at 21.3%.</li>
+    <li><b>The biggest rupee prize is the biggest segment, not the worst one.</b> Smaller-town starts are 52.3% of new
+      travellers; +1 pp there is worth ₹5.40 lakh of bookings per lakh new travellers, against ₹0.51 lakh for the
+      cancelled segment. The cancelled segment is a product problem first: closing its gap to 34.4% would add 985
+      second bookers and about ₹11.3 lakh per lakh new travellers.</li>
+    <li><b>Smaller-town first trips go wrong more often:</b> 6.0% of town-to-town first trips are cancelled by the
+      operator, against 3.2% of metro-to-metro trips, and Primo covers only 5.3% of them.</li>
+    <li><b>Most second bookings come early:</b> by week 4, 23.5% of metro travellers have booked again out of 36.6% by
+      week 13. A campaign that waits a month misses most of them.</li>
+    <li><b>A model adds little over the segment.</b> On the May–June test months the segment alone scores AUC 0.573 and
+      the logistic model 0.578; the top 20% by score hold 24.5% and 25.7% of repeaters. The readable scorecard is
+      enough for a first version.</li>
+    <li><b>Cohorts are stable month to month</b> (32.4% to 33.9%), so a change after a campaign is easy to see.</li>
+  </ol>
+
+  <h2 class="page">Recommendation</h2>
+  <ol>
+    <li><b>Replace the one-size coupon with one campaign per segment</b> (owner: CLM). The operator-cancelled and
+      refund-trouble segments get no discount until the refund is confirmed closed; then an apology and Primo buses on the
+      same route. Test: holdout A/B per segment, 50/50, for 90 days of first trips; decide on the 90-day second-booking
+      rate with discount cost per extra booking as the guardrail.</li>
+    <li><b>Spend the campaign rupee on smaller-town starts</b> (owner: CLM with marketing analytics). A return-trip
+      reminder with the boarding point saved, sent in the first week. Expected: each +1 pp is about ₹5.4 lakh of
+      bookings per lakh new travellers in this sample, about ₹0.55 lakh of redBus revenue at 10.2%.</li>
+    <li><b>Treat first-trip cancellations as a product metric</b> (owner: post-booking product). Track the operator
+      cancellation rate on first trips by route type, and steer first-time travellers towards Primo or low-cancellation
+      operators on town-to-town routes. Test in shadow mode first: rank, log, compare.</li>
+  </ol>
+  <p>Guardrail for all three: unsubscribe rate on post-trip messages, and discount spend per second booking.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>The travellers and bookings are synthetic. The segment gaps reflect my assumed rates, not redBus data.</li>
+    <li>Segments use only what the first trip shows. Real data adds searches, app opens and channel.</li>
+    <li>The live review sample is small (30 redBus reviews) and the pages show mostly negative ones; it shows themes,
+      not their real frequency.</li>
+    <li>Correlation, not cause: a cancelled first trip may go with routes people travel less. The A/B holdout is what
+      proves a campaign works.</li>
+    <li>The rupee sizing is per lakh new travellers, because redBus's number of first-time travellers is not public.</li>
+  </ul>
+
+  <h2>How I used AI</h2>
+  <p>Claude wrote the first draft of the generator, the SQL, the model and the prototype. I checked the segment counts
+  in SQL against the Python model traveller for traveller (a test), and the 90-day boundary with hand-made cases. One
+  correction: the first generator clamped late second bookings to day 90, which made a false jump in the last week of
+  the repeat curve; I changed it to a cut-off distribution.</p>
+  <p class="note">Code, SQL and data: github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort</p>
 </body>
 </html>

@@ -1,0 +1,6 @@
+segment,travellers,share_pct,repeat_90_pct,gmv_per_traveller,gap_to_best_pp,repeat_rank,gmv_per_repeater,gmv_1pp_per_lakh_new,campaign
+"Primo, no trouble",1643,11.0,45.3,747.0,0.0,1,1648.0,180502.0,"Route reminder, no discount: they come back anyway"
+"Metro, no trouble",4629,30.9,36.6,504.0,-8.8,2,1377.0,424875.0,"Try Primo on your route: punctual, hand-picked buses"
+"Smaller town, no trouble",7848,52.3,30.8,318.0,-14.5,3,1031.0,539586.0,"Return-trip reminder 3 days after arrival, same boarding point saved"
+Refund trouble,216,1.4,21.3,222.0,-24.0,4,1041.0,14996.0,"Close the refund first: confirm the money landed, no offer until it has"
+Operator cancelled,664,4.4,12.0,138.0,-33.3,5,1146.0,50715.0,"Apology and a safer second trip: refund status, then Primo buses on the same route with free cancellation"

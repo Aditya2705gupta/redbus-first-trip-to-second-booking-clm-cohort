@@ -1,0 +1,66 @@
+segment,week,repeat_pct
+"Metro, no trouble",1,7.5
+"Metro, no trouble",2,13.8
+"Metro, no trouble",3,19.2
+"Metro, no trouble",4,23.5
+"Metro, no trouble",5,26.9
+"Metro, no trouble",6,29.0
+"Metro, no trouble",7,30.8
+"Metro, no trouble",8,32.7
+"Metro, no trouble",9,33.9
+"Metro, no trouble",10,35.1
+"Metro, no trouble",11,35.7
+"Metro, no trouble",12,36.2
+"Metro, no trouble",13,36.6
+Operator cancelled,1,3.2
+Operator cancelled,2,5.9
+Operator cancelled,3,7.1
+Operator cancelled,4,8.6
+Operator cancelled,5,9.5
+Operator cancelled,6,10.2
+Operator cancelled,7,10.5
+Operator cancelled,8,10.8
+Operator cancelled,9,11.3
+Operator cancelled,10,11.4
+Operator cancelled,11,11.7
+Operator cancelled,12,11.7
+Operator cancelled,13,12.0
+"Primo, no trouble",1,10.3
+"Primo, no trouble",2,17.3
+"Primo, no trouble",3,23.9
+"Primo, no trouble",4,29.1
+"Primo, no trouble",5,33.1
+"Primo, no trouble",6,37.1
+"Primo, no trouble",7,39.4
+"Primo, no trouble",8,40.9
+"Primo, no trouble",9,42.0
+"Primo, no trouble",10,43.3
+"Primo, no trouble",11,44.2
+"Primo, no trouble",12,44.9
+"Primo, no trouble",13,45.3
+Refund trouble,1,2.8
+Refund trouble,2,7.4
+Refund trouble,3,11.1
+Refund trouble,4,13.4
+Refund trouble,5,15.3
+Refund trouble,6,15.7
+Refund trouble,7,16.2
+Refund trouble,8,17.6
+Refund trouble,9,17.6
+Refund trouble,10,18.5
+Refund trouble,11,19.4
+Refund trouble,12,20.4
+Refund trouble,13,21.3
+"Smaller town, no trouble",1,6.8
+"Smaller town, no trouble",2,11.9
+"Smaller town, no trouble",3,16.4
+"Smaller town, no trouble",4,19.6
+"Smaller town, no trouble",5,22.3
+"Smaller town, no trouble",6,24.6
+"Smaller town, no trouble",7,26.3
+"Smaller town, no trouble",8,27.7
+"Smaller town, no trouble",9,28.8
+"Smaller town, no trouble",10,29.5
+"Smaller town, no trouble",11,30.1
+"Smaller town, no trouble",12,30.6
+"Smaller town, no trouble",13,30.8

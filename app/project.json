@@ -1,0 +1,36 @@
+{
+  "track": "data",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "live",
+    "urls": [
+      "https://apps.apple.com/in/app/733712604?see-all=reviews&platform=iphone",
+      "https://apps.apple.com/in/app/778605614?see-all=reviews&platform=iphone",
+      "https://apps.apple.com/in/app/1493367638?see-all=reviews&platform=iphone",
+      "https://apps.apple.com/in/app/1600049529?see-all=reviews&platform=iphone",
+      "https://apps.apple.com/in/app/1643122909?see-all=reviews&platform=iphone",
+      "https://www.vouchmeter.com/brand/redbus.in"
+    ],
+    "why": "Public App Store India star counts and reviews for redBus and four rival bus apps, plus 20 dated redBus reviews from Vouchmeter, showing what goes wrong after a first trip; traveller cohorts themselves stay synthetic."
+  },
+  "title": "Find the first trips that lose the second booking, and the campaign each one needs",
+  "summary": "New redBus travellers whose first bus is cancelled rarely come back, yet every new traveller gets the same coupon. I built a SQL cohort scorecard with five first-trip segments, a repeat-propensity model and a live prototype. In a 15,000-traveller synthetic sample, 12.0% of travellers with a cancelled first bus book again within 90 days, against 34.4% when trip one went fine.",
+  "pitch": "I turned your CLM Analyst brief into a cohort scorecard: five first-trip segments, 90-day repeat, rupee sizing and one campaign each. In my synthetic sample a cancelled first bus cuts repeat from 34.4% to 12.0%.",
+  "headlineMetric": "90-day second booking: 12.0% after a cancelled first bus vs 34.4% when trip one went fine",
+  "skills": [
+    "SQL",
+    "Python",
+    "Cohort analysis",
+    "RFM",
+    "Logistic regression",
+    "Tableau",
+    "Web scraping",
+    "Product thinking"
+  ],
+  "intro": {
+    "problem": "A new traveller whose first bus is cancelled gets the same discount email as everyone else, and most never book again.",
+    "evidence": "15 of 30 public redBus reviews in the live sample are about cancellations, and redBus is hiring a CLM Analyst for cohort and RFM work.",
+    "solution": "A scorecard splits new travellers into five first-trip segments, shows each one's 90-day second-booking rate and value, and picks one campaign per segment.",
+    "tryFirst": "Tap the red button in the email, then switch to Today's message to compare."
+  }
+}

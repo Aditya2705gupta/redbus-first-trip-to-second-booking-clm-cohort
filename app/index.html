@@ -1,33 +1,243 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>First trip to second booking: CLM cohort scorecard for repeat travellers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    /* Design master (templates/design): Astryx tokens, light by default, one dark stage band.
+       Type as on redbus.in: Inter 400/500/700, bold headings, slightly tight tracking. redBus red is the one accent. */
+    :root {
+      --font: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --bg: #f1f4f7; --surface: #fff; --surface-2: #e9eef2; --line: rgba(5, 54, 89, .1); --line-strong: #ccd3db;
+      --text: #0a1317; --text-2: #445564; --text-3: #5f6f7d;
+      --accent: #d63b45; --accent-ink: #fff; --accent-soft: #fbe5e6;
+      --pos: #0d7a24; --pos-soft: #dff2e3; --warn: #753f07; --warn-soft: #fbf0d0; --neg: #b3112e;
+      --today: #a4b0bc; --gain: #0d8626; --track: #e1e6eb; --focus: #0064e0;
+      --stage: #0a1317; --on-stage: #fff; --on-stage-2: rgba(255, 255, 255, .64); --stage-line: rgba(255, 255, 255, .14); --stage-accent: #ff8a93;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .1), 0 2px 8px rgba(0, 0, 0, .1);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .1), 0 2px 12px rgba(0, 0, 0, .1);
+      --r-inner: 8px; --r-el: 12px; --r-con: 16px;
+      --panel: var(--surface);
+    }
+    [data-theme="dark"] {
+      --bg: #111112; --surface: #1f1f22; --surface-2: #28292c; --line: rgba(242, 244, 246, .1); --line-strong: #494d53;
+      --text: #dfe2e5; --text-2: #b0b5bb; --text-3: #8f959d;
+      --accent: #e5545e; --accent-soft: #3a1d20;
+      --pos: #5cc08f; --pos-soft: #16291e; --warn: #f2c00b; --warn-soft: #2e2711; --neg: #ff8a93;
+      --today: #6f747c; --gain: #3fae6a; --track: #2c2e33; --focus: #3e9efb;
+      --stage: #000; --shadow-low: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .2), 0 2px 12px rgba(0, 0, 0, .2);
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); letter-spacing: -.01em; }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .num, td.n, th.n { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+    .topbar h1 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0; }
+    .topbar .sub { color: var(--text-2); font-size: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .btn:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.06); }
+
+    .switch { position: relative; width: 32px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: var(--track); cursor: pointer; flex: none; }
+    .switch .knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .175s cubic-bezier(.24, 1, .4, 1); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(14px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+    .stage { background: var(--stage); color: var(--on-stage); }
+    .stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 4px 12px; border: 1px solid var(--stage-line); border-radius: 99px; font-size: 12px; color: var(--on-stage-2); }
+    .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-accent); }
+    .headline { font-size: 42px; line-height: 50px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 24px; max-width: 580px; }
+    .stat { display: flex; align-items: center; gap: 14px; margin: 0; }
+    .stat b { font-size: 42px; line-height: 52px; font-weight: 700; letter-spacing: -.02em; color: var(--stage-accent); font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 14px; color: var(--on-stage); font-weight: 500; }
+    .stat small { display: block; font-size: 12px; color: var(--on-stage-2); font-weight: 400; }
+
+    .story { background: var(--surface); color: var(--text); border-radius: var(--r-con); box-shadow: var(--shadow-med); padding: 20px 24px; display: grid; gap: 16px; }
+    .flow-row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: start; }
+    .flow-row + .flow-row { border-top: 1px solid var(--line); padding-top: 16px; }
+    .flow-label { font-size: 12px; font-weight: 700; color: var(--text-2); padding-top: 4px; }
+    .flow-label.fix { color: var(--pos); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
+    .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 88px; max-width: 150px; }
+    .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); z-index: 1; }
+    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li:last-child::after { display: none; }
+    .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--accent-soft); }
+    .flow li.bad::after { background: var(--neg); opacity: .5; }
+    .flow li.new { font-weight: 700; } .flow li.new::before { background: var(--text); border-color: var(--text); }
+    .flow li.good { color: var(--pos); font-weight: 700; } .flow li.good::before { background: var(--pos); border-color: var(--pos); }
+    .flow-note { margin: 0 0 0 64px; font-size: 12px; color: var(--text-2); }
+
+    .switchbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 32px 0 24px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; }
+    .viewswitch .side { color: var(--text-2); cursor: pointer; }
+    .viewswitch .side.on { color: var(--text); font-weight: 700; }
+    .live { margin: 0; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live b { color: var(--text); font-weight: 500; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 0 4px var(--pos-soft); }
+    .viewtag { display: inline-block; font-size: 12px; font-weight: 500; color: var(--text-2); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; margin-bottom: 12px; }
+
+    /* Customer view: the post-trip email first, the story picker beside it */
+    .cust { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 460px); gap: 48px; align-items: start; padding-bottom: 56px; }
+    .lbl { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 700; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 7px; color: var(--text-2); }
+    .seg input:checked + label { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .05); }
+    .seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+    .controls { display: grid; gap: 20px; }
+    .stories { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); overflow: hidden; }
+    .stories input { position: absolute; opacity: 0; pointer-events: none; }
+    .stories label { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
+    .stories label:last-of-type { border-bottom: 0; }
+    .stories label::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line-strong); }
+    .stories input:checked + label { background: var(--surface-2); }
+    .stories input:checked + label::before { border: 4px solid var(--accent); }
+    .stories input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .stories .t { font-weight: 500; }
+    .stories .t small { display: block; color: var(--text-2); font-size: 12px; font-weight: 400; }
+    .stories .r { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-2); text-align: right; }
+    .stories .r b { color: var(--text); font-weight: 700; }
+    .howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); box-shadow: var(--shadow-low); padding: 14px 16px 14px 64px; font-size: 15px; font-weight: 500; position: relative; min-height: 64px; }
+    .howto::before { content: ""; position: absolute; left: 16px; top: 14px; width: 36px; height: 36px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='16' x='2' y='4' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E") center no-repeat; }
+    .howto b { display: block; font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+
+    /* The email: always the light redBus look */
+    .mail { --m-text: #1d1d1f; --m-text2: #5d5d66; --m-line: #e7e7ec; --m-red: #d63b45; --m-green: #1a7f37; --m-green-bg: #e7f4eb;
+      background: #fff; color: var(--m-text); border: 1px solid var(--line-strong); border-radius: var(--r-con); box-shadow: var(--shadow-med); overflow: hidden; min-height: 560px; display: flex; flex-direction: column; }
+    .m-client { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #f6f6f8; border-bottom: 1px solid var(--m-line); font-size: 12px; color: var(--m-text2); }
+    .m-client svg { flex: none; }
+    .m-head { padding: 14px 20px 12px; border-bottom: 1px solid var(--m-line); }
+    .m-subject { font-size: 17px; font-weight: 700; line-height: 24px; margin: 0 0 6px; }
+    .m-from { font-size: 12px; color: var(--m-text2); }
+    .m-brand { display: flex; align-items: center; padding: 14px 20px; background: var(--m-red); }
+    .app-logo { height: 36px; width: auto; display: block; background: #fff; border-radius: 6px; padding: 3px 6px; }
+    .m-body { padding: 20px; display: grid; gap: 14px; flex: 1; align-content: start; }
+    .m-body h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+    .m-body p { margin: 0; color: var(--m-text2); font-size: 14px; }
+    .m-box { border: 1px solid var(--m-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; font-size: 13px; }
+    .m-box .k { color: var(--m-text2); font-size: 12px; }
+    .m-box .v { font-weight: 700; font-size: 15px; }
+    .m-box.ok { background: var(--m-green-bg); border-color: transparent; }
+    .m-box.ok .v { color: var(--m-green); }
+    .m-code { font-weight: 700; letter-spacing: .06em; border: 1.5px dashed var(--m-line); border-radius: 8px; padding: 8px 12px; justify-self: start; }
+    .cta { border: 0; border-radius: 999px; background: var(--m-red); color: #fff; font-weight: 700; font-size: 15px; padding: 12px 22px; cursor: pointer; justify-self: start; }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 59, 69, 0); } 50% { box-shadow: 0 0 0 5px rgba(214, 59, 69, .28); } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--m-red); outline-offset: 2px; } .switch .knob { transition: none; } }
+    .m-foot { padding: 12px 20px; border-top: 1px solid var(--m-line); font-size: 11px; color: var(--m-text2); }
+    .done-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--m-green); color: #fff; display: grid; place-items: center; }
+    .fake { border: 1px solid var(--m-line); border-radius: 8px; padding: 10px 12px; color: #8a8a93; font-size: 14px; }
+
+    /* Team view */
+    .team { padding-bottom: 56px; display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 24px; grid-template-areas: "filters score" "filters two" "filters verify"; align-items: start; }
+    .team > * { min-width: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-con); padding: 0 20px 20px; overflow: hidden; }
+    .p-filters { grid-area: filters; position: sticky; top: 16px; }
+    .p-score { grid-area: score; } .two { grid-area: two; } .verify { grid-area: verify; }
+    .panel-h { display: flex; align-items: baseline; gap: 12px; padding: 14px 20px 12px; margin: 0 -20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--text); color: var(--surface); }
+    .panel-h h2 { font-size: 15px; line-height: 22px; font-weight: 700; margin: 0; }
+    .panel-h .meta { color: var(--surface); opacity: .72; font-size: 12px; }
+    .panel-b { padding: 16px 0 0; }
+    .filters { display: grid; gap: 18px; }
+    .filters fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .filters legend { font-size: 12px; color: var(--text-2); margin-bottom: 6px; padding: 0; font-weight: 700; }
+    select { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 10px; font-size: 14px; width: 100%; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    .metrics { display: grid; margin-top: 16px; border-top: 1px solid var(--line); }
+    .metric { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+    .metric:last-child { border-bottom: 0; }
+    .metric b { font-size: 22px; line-height: 30px; white-space: nowrap; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .metric b.bad { color: var(--neg); } .metric b.up { color: var(--pos); }
+    .metric span { font-size: 12px; color: var(--text-2); }
+    .src-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
+    .tablewrap { overflow-x: auto; margin: 0 -20px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 12px; color: var(--text-2); line-height: 16px; }
+    th.n, td.n { text-align: right; white-space: nowrap; }
+    td.seg-name { font-weight: 500; min-width: 120px; }
+    th, td { padding: 6px 8px; }
+    th:first-child, td:first-child { padding-left: 20px; } th:last-child, td:last-child { padding-right: 20px; }
+    td.camp { min-width: 180px; color: var(--text-2); font-size: 12px; line-height: 16px; }
+    .rbar { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .rbar i { display: block; width: 48px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+    .rbar i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--bc, var(--today)); }
+    .rbar.bad i::after { --bc: var(--neg); }
+    .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tag.bad { background: var(--accent-soft); color: var(--neg); }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); }
+    .tag.ok { background: var(--pos-soft); color: var(--pos); }
+    .state { padding: 24px 12px; text-align: center; color: var(--text-2); }
+    .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; }
+    .two > .panel { height: 100%; }
+    .curve svg { display: block; width: 100%; height: auto; }
+    .curve text { font: 13px var(--font); fill: var(--text-2); }
+    .curve .end { font-weight: 500; fill: var(--text); }
+    .themes { display: grid; gap: 10px; }
+    .th-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 13px; }
+    .th-row i { display: block; height: 10px; border-radius: 5px; background: var(--today); }
+    .th-row.hot i { background: var(--neg); }
+    .th-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+    .model { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .model b { display: block; font-size: 20px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .model span { font-size: 12px; color: var(--text-2); }
+    .h3 { font-size: 13px; font-weight: 700; margin: 0 0 10px; }
+    .verify ul { margin: 0; padding-left: 18px; }
+    .verify li { margin-bottom: 6px; }
+    .verify a { color: var(--accent); text-underline-offset: 2px; }
+
+    dialog { border: 1px solid var(--line); border-radius: var(--r-con); background: var(--surface); color: var(--text); max-width: 520px; width: calc(100vw - 32px); padding: 24px; box-shadow: 0 2px 2px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .1); }
+    dialog::backdrop { background: rgba(1, 18, 40, .4); }
+    dialog dt { font-size: 12px; color: var(--text-2); margin-top: 12px; font-weight: 700; }
+    dialog dd { margin: 2px 0 0; }
+
+    @media (max-width: 1180px) { .two { grid-template-columns: minmax(0, 1fr); } .stage .wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 1040px) {
+      .cust { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .team { grid-template-columns: minmax(0, 1fr); grid-template-areas: "filters" "score" "two" "verify"; }
+      .p-filters { position: static; }
+      .metrics { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .stage .wrap { padding-top: 32px; padding-bottom: 32px; gap: 24px; }
+      .headline { font-size: 29px; line-height: 36px; }
+      .stat b { font-size: 29px; line-height: 36px; }
+      .story { padding: 16px; }
+      .topbar .actions { margin-left: 0; }
+      .topbar .sub { display: none; }
+      .flow-note { margin-left: 0; }
+      .flow-row { grid-template-columns: 1fr; }
+      .flow li { min-width: 72px; }
+      .mail { min-height: 0; }
+      .m-body { padding: 16px; }
+    }
   </style>
   <script>
     // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
     // ./check.sh the same numbers come from data.json and nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
     window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
       .catch(() => fetch("data.json").then((r) => r.json()));
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -40,44 +250,430 @@
       };
       document.head.append(s);
     }
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
   </script>
 </head>
 <body>
-  <header>
-    <h1>First trip to second booking: CLM cohort scorecard for repeat travellers</h1>
-    <button class="btn" id="about">About</button>
-    <button class="btn btn-blue" id="g-start">Guide me</button>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
+      <h1>First trip to second booking</h1>
+      <span class="sub">CLM cohort scorecard for redBus, synthetic data</span>
+      <div class="actions">
+        <button class="btn btn-accent" id="g-start">Guide me</button>
+        <button class="btn" id="about">About</button>
+        <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="false" aria-label="Dark theme"><span class="knob"></span></button></span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
-    </section>
-  </main>
+
+  <section class="stage" aria-label="The finding">
+    <div class="wrap">
+      <div>
+        <p class="kicker">First-trip trouble</p>
+        <h2 class="headline">A cancelled first bus costs the second booking</h2>
+        <p class="stat"><b id="st-num">12.0%</b><span>book again within 90 days<small id="st-sub">against 34.4% when the first trip went fine. Synthetic sample of 15,000 new travellers.</small></span></p>
+      </div>
+      <section class="story" aria-label="The problem and the fix">
+        <div class="flow-row">
+          <span class="flow-label">Today</span>
+          <ol class="flow">
+            <li><span>First trip booked</span></li><li class="bad"><span>Bus cancelled or refund stuck</span></li><li class="bad"><span>Same coupon as everyone</span></li><li class="bad"><span>No second booking</span></li>
+          </ol>
+        </div>
+        <div class="flow-row">
+          <span class="flow-label fix">Fix</span>
+          <ol class="flow">
+            <li><span>First trip booked</span></li><li class="new"><span>Segment from trip one</span></li><li><span>The campaign that segment needs</span></li><li class="good"><span>Second booking in 90 days</span></li>
+          </ol>
+        </div>
+        <p class="flow-note">Success metric: 90-day second-booking rate, per first-trip segment.</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="switchbar">
+      <div class="viewswitch">
+        <span class="side side-c on" data-view="cust">Customer view</span>
+        <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the redBus team view"><span class="knob"></span></button>
+        <span class="side side-t" data-view="team">redBus team view</span>
+      </div>
+      <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Open the email a new traveller gets after trip one.</span></p>
+    </div>
+
+    <main>
+      <section class="cust" id="cust" aria-label="Customer view">
+        <div>
+          <span class="viewtag">Customer view: the email after the first trip</span>
+          <article class="mail" id="mail" aria-label="Email mock" aria-live="polite"></article>
+        </div>
+        <div class="controls">
+          <div>
+            <span class="lbl" id="mode-lbl">Message</span>
+            <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+              <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's message</label>
+              <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With the scorecard</label>
+            </div>
+          </div>
+          <div>
+            <span class="lbl" id="story-lbl">How the first trip went</span>
+            <div class="stories" role="radiogroup" aria-labelledby="story-lbl" id="stories"></div>
+          </div>
+          <div class="howto" id="howto" aria-live="polite"><b>How to try it</b><span id="howto-text">Loading the sample…</span></div>
+        </div>
+      </section>
+
+      <section class="team" id="team" aria-label="redBus team view" hidden>
+        <div class="panel p-filters">
+          <div class="panel-h"><h2>Cohort</h2><span class="meta">Every number recomputes</span></div>
+          <div class="panel-b">
+            <div class="filters">
+              <div>
+                <label class="lbl" for="month">First-trip month</label>
+                <select id="month"><option value="">January to June 2026</option></select>
+              </div>
+              <fieldset>
+                <legend>Origin</legend>
+                <div class="seg">
+                  <input type="radio" name="origin" id="o-all" value="" checked><label for="o-all">All</label>
+                  <input type="radio" name="origin" id="o-metro" value="metro"><label for="o-metro">Metro</label>
+                  <input type="radio" name="origin" id="o-town" value="smaller_town"><label for="o-town">Smaller town</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Second booking within</legend>
+                <div class="seg">
+                  <input type="radio" name="win" id="w30" value="30"><label for="w30">30 days</label>
+                  <input type="radio" name="win" id="w60" value="60"><label for="w60">60 days</label>
+                  <input type="radio" name="win" id="w90" value="90" checked><label for="w90">90 days</label>
+                </div>
+              </fieldset>
+              <div>
+                <label class="lbl" for="lift">Campaign lift to size: <b id="lift-v">+1 pp</b></label>
+                <input type="range" id="lift" min="1" max="5" step="1" value="1">
+              </div>
+            </div>
+            <div class="metrics" id="metrics"></div>
+            <p class="src-note" id="src-note">Synthetic sample, not redBus data.</p>
+          </div>
+        </div>
+
+        <div class="panel p-score">
+          <div class="panel-h"><h2>Second-booking scorecard</h2><span class="meta" id="score-meta">By how the first trip went</span></div>
+          <div class="tablewrap">
+            <table id="score" aria-label="Second-booking scorecard by segment">
+              <thead><tr>
+                <th>Segment</th><th class="n">Travellers</th><th class="n" id="th-rate">Booked again, 90 days</th>
+                <th class="n">Gap to best</th><th class="n">Spend per traveller</th><th class="n" id="th-worth">+1 pp is worth</th><th>Campaign</th>
+              </tr></thead>
+              <tbody><tr><td colspan="7" class="state">Loading the scorecard…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="src-note">Spend is completed bookings' fares in the 90 days after trip one. Worth, per lakh new travellers = 1 lakh × segment share × the lift × 90-day spend per repeater. redBus keeps about 10.2% of it (FY26 take rate).</p>
+        </div>
+
+        <div class="two">
+          <div class="panel curve">
+            <div class="panel-h"><h2>When they come back</h2><span class="meta">Share booked again, by week after trip one, all months</span></div>
+            <div class="panel-b" id="curve"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>What public reviews complain about</h2><span class="meta" id="rev-meta">Live redBus reviews</span></div>
+            <div class="panel-b">
+              <div class="themes" id="themes"></div>
+              <div class="model" id="model"></div>
+              <p class="src-note" id="model-note"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel verify">
+          <div class="panel-h"><h2>Check the numbers</h2><span class="meta">SQL lines and CSV files on GitHub</span></div>
+          <div class="panel-b">
+            <ul>
+              <li><a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/sql/queries.sql#L7-L49" target="_blank" rel="noopener">Segment scorecard SQL</a> (segments, 90-day repeat, gap, rupee sizing, campaign)</li>
+              <li><a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/sql/queries.sql#L51-L82" target="_blank" rel="noopener">Scorecard cells SQL</a> (month and origin filters, 30/60/90-day windows)</li>
+              <li><a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/sql/queries.sql#L84-L111" target="_blank" rel="noopener">Repeat curve SQL</a> (running total by week)</li>
+              <li><a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/sql/queries.sql#L167-L181" target="_blank" rel="noopener">Review themes SQL</a> and <a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/sql/queries.sql#L191-L193" target="_blank" rel="noopener">model card SQL</a></li>
+              <li><a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/data/bookings.csv" target="_blank" rel="noopener">bookings.csv</a> and <a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/data/travellers.csv" target="_blank" rel="noopener">travellers.csv</a> (synthetic), <a href="https://github.com/Aditya2705gupta/redbus-first-trip-to-second-booking-clm-cohort/blob/main/data/live/reviews.csv" target="_blank" rel="noopener">data/live/reviews.csv</a> (public reviews)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">First trip to second booking: CLM cohort scorecard for repeat travellers</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:16px">First trip to second booking</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
+
   <script>
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v, d = 0) => v.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pct = (v, d = 1) => `${fmt(100 * v, d)}%`;
+    const lakh = (v) => `₹${fmt(v / 1e5, 2)} lakh`;
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    const CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    const MAIL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
 
+    // The five segments: same names and priority as the CASE in sql/queries.sql. The example trips are illustrative.
+    const SEGS = [
+      { key: "cancelled", name: "Operator cancelled", short: "Bus cancelled by the operator", trouble: true,
+        trip: "Delhi to Jaipur, 6 Mar. Cancelled 3 hours before departure.",
+        subject: "We're sorry your bus to Jaipur was cancelled", h: "Your refund is done. Next time, a bus that runs.",
+        body: "The operator cancelled your 6 Mar bus. That should not happen on a first trip.",
+        box: ["Refund of ₹850", "Back in your account on 8 Mar"], ok: true,
+        extra: ["Primo buses, Delhi to Jaipur", "Hand-picked for punctuality. Free cancellation on your next trip."],
+        cta: "See Primo buses to Jaipur", booked: "Delhi to Jaipur, Primo AC seater, 21 Mar" },
+      { key: "refund", name: "Refund trouble", short: "Refund late or partial", trouble: true,
+        trip: "Bengaluru to Chennai, 12 Feb. Cancelled, ₹550 of the refund still pending.",
+        subject: "Your full refund of ₹1,100 is complete", h: "The money is back. Nothing else to do.",
+        body: "Part of your refund for the 12 Feb trip was held up. It is now complete.",
+        box: ["Refund of ₹1,100", "Fully credited on 19 Feb, reference shown in My bookings"], ok: true,
+        extra: null, cta: "Plan your next trip", booked: "Bengaluru to Chennai, AC sleeper, 28 Mar" },
+      { key: "primo", name: "Primo, no trouble", short: "Primo bus, no trouble",
+        trip: "Mumbai to Pune, 4 Apr. Primo sleeper, on time.",
+        subject: "Your Primo bus to Pune runs every night", h: "Same bus, same seat, when you need it.",
+        body: "You rode Primo on 4 Apr and it arrived on time. We'll keep your seat preference.",
+        box: ["Your last trip", "Mumbai to Pune, Primo sleeper, seat 14"], extra: null,
+        cta: "Book the same bus", booked: "Mumbai to Pune, Primo sleeper, seat 14, 2 May" },
+      { key: "town", name: "Smaller town, no trouble", short: "Smaller-town start, no trouble",
+        trip: "Hubballi to Bengaluru, 20 Jan. Boarded at Gokul Road, on time.",
+        subject: "Going back to Hubballi?", h: "Your return trip, two taps away.",
+        body: "You reached Bengaluru on 21 Jan. Your boarding point is saved for the trip home.",
+        box: ["Return trip", "Bengaluru to Hubballi, drop at Gokul Road"], extra: null,
+        cta: "Book the return trip", booked: "Bengaluru to Hubballi, AC sleeper, 26 Jan" },
+      { key: "metro", name: "Metro, no trouble", short: "Metro start, no trouble",
+        trip: "Hyderabad to Vijayawada, 9 May. AC seater, on time.",
+        subject: "Try Primo on Hyderabad to Vijayawada", h: "Hand-picked buses on your route.",
+        body: "Primo buses are picked for punctuality and comfort. Here are the ones on your route.",
+        box: ["Primo on your route", "Hyderabad to Vijayawada, evening departures"], extra: null,
+        cta: "See Primo buses", booked: "Hyderabad to Vijayawada, Primo AC sleeper, 30 May" },
+    ];
+    const segByName = Object.fromEntries(SEGS.map((s) => [s.name, s]));
+
+    let D, cells = [], seg = "cancelled", mode = "new", state = "email";
+
+    // ---------- Customer view: the email ----------
+    function tip(t) { $("howto-text").textContent = t; }
+    function renderMail() {
+      const s = SEGS.find((x) => x.key === seg), m = $("mail");
+      m.innerHTML = "";
+      const client = el("div", "m-client"); client.innerHTML = MAIL; client.append(" Inbox");
+      const head = el("div", "m-head");
+      const brand = el("div", "m-brand"); brand.innerHTML = '<img class="app-logo" src="logo.png" alt="redBus" width="42" height="28">';
+      const body = el("div", "m-body");
+      if (state === "booked") {
+        head.append(el("p", "m-subject", "Your booking is confirmed"), el("div", "m-from", "From redBus, just now"));
+        const done = el("div", "done-mark"); done.innerHTML = CHECK;
+        const b = el("div", "m-box ok"); b.append(el("span", "k", "Second trip booked"), el("span", "v", s.booked));
+        body.append(done, el("h3", "", "Booked. See you on board."), b, el("p", "", "This is the outcome the scorecard counts: a second booking within 90 days of trip one."));
+        tip(`A second booking. Now tap "Today's message" to see what this traveller gets today.`);
+      } else if (state === "search") {
+        head.append(el("p", "m-subject", "Search buses"), el("div", "m-from", "redBus home"));
+        body.append(el("h3", "", "Where to?"), el("div", "fake", "From"), el("div", "fake", "To"), el("div", "fake", "Date of journey"),
+          el("p", "", s.trouble ? "The coupon opened a blank search. Nothing about the cancelled bus or the refund." : "The coupon opened a blank search. The route and boarding point are not carried over."));
+        tip(`Today the traveller starts from zero. Pick another first trip, say "Smaller-town start, no trouble".`);
+      } else if (mode === "today") {
+        head.append(el("p", "m-subject", "Flat ₹100 off your next bus"), el("div", "m-from", "From redBus, 2 days after your trip"));
+        body.append(el("h3", "", "Travel again and save"), el("p", "", "Use this code on your next booking. Valid for 15 days."), el("div", "m-code", "BUS100"));
+        const cta = el("button", "cta pulse", "Book now");
+        cta.onclick = () => { state = "search"; track("step_done", { step: "today_cta", segment: s.name }); renderMail(); };
+        body.append(cta);
+        tip(s.trouble ? `Everyone gets the same coupon, even a traveller whose bus was just cancelled. Tap "Book now".` : `Everyone gets the same coupon. Tap "Book now".`);
+      } else {
+        head.append(el("p", "m-subject", s.subject), el("div", "m-from", "From redBus, 2 days after your trip"));
+        body.append(el("h3", "", s.h), el("p", "", s.body));
+        const b = el("div", "m-box" + (s.ok ? " ok" : "")); b.append(el("span", "k", s.box[0]), el("span", "v", s.box[1])); body.append(b);
+        if (s.extra) { const x = el("div", "m-box"); x.append(el("span", "v", s.extra[0]), el("span", "k", s.extra[1])); body.append(x); }
+        const cta = el("button", "cta pulse", s.cta);
+        cta.onclick = () => { state = "booked"; track("feature_used", { feature: "segment_cta", segment: s.name }); renderMail(); };
+        body.append(cta);
+        tip(`This traveller's first trip: ${s.trip} The email answers that first. Tap "${s.cta}".`);
+      }
+      const foot = el("div", "m-foot", "Illustrative email, not sent by redBus.");
+      m.append(client, head, brand, body, foot);
+    }
+
+    function renderStories() {
+      const box = $("stories"); box.innerHTML = "";
+      const all = groupCells(cells, 90);
+      SEGS.forEach((s) => {
+        const r = all.find((x) => x.segment === s.name);
+        const input = el("input"); input.type = "radio"; input.name = "story"; input.id = `s-${s.key}`; input.value = s.key; input.checked = s.key === seg;
+        const label = el("label"); label.htmlFor = input.id;
+        const t = el("span", "t", s.short); t.append(el("small", "", r ? `${fmt(r.travellers)} travellers in the sample` : ""));
+        const rr = el("span", "r"); rr.append(el("b", "", r ? pct(r.rate) : ""), el("br"), "book again");
+        label.append(t, rr);
+        input.onchange = () => { seg = s.key; state = "email"; track("step_done", { step: "story", segment: s.name }); renderMail(); };
+        box.append(input, label);
+      });
+    }
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => {
+      mode = r.value; state = "email"; track("step_done", { step: `mode_${mode}` }); renderMail();
+    }));
+
+    // ---------- View and theme switches ----------
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Filter the cohort and size a campaign." : "Open the email a new traveller gets after trip one.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---------- Team view: re-add the scorecard cells for the filters ----------
+    function groupCells(rows, win) {
+      const total = rows.reduce((a, c) => a + c.travellers, 0);
+      return SEGS.map((s) => {
+        const rs = rows.filter((c) => c.segment === s.name);
+        const t = rs.reduce((a, c) => a + c.travellers, 0), rep = rs.reduce((a, c) => a + c[`repeat_${win}`], 0);
+        const rep90 = rs.reduce((a, c) => a + c.repeat_90, 0), gmv = rs.reduce((a, c) => a + c.gmv_90, 0);
+        return { segment: s.name, travellers: t, share: total ? t / total : 0, rate: t ? rep / t : 0, spend: t ? gmv / t : 0,
+          perRepeater: rep90 ? gmv / rep90 : 0 };
+      }).filter((r) => r.travellers > 0);
+    }
+    const F = () => ({ month: $("month").value, origin: document.querySelector("input[name=origin]:checked").value,
+      win: +document.querySelector("input[name=win]:checked").value, lift: +$("lift").value });
+
+    function recompute() {
+      const f = F();
+      $("lift-v").textContent = `+${f.lift} pp`;
+      $("th-rate").textContent = `Booked again, ${f.win} days`;
+      $("th-worth").textContent = `+${f.lift} pp is worth`;
+      const rows = cells.filter((c) => (!f.month || c.cohort_month === f.month) && (!f.origin || c.origin_tier === f.origin));
+      const g = groupCells(rows, f.win).sort((a, b) => b.rate - a.rate);
+      const body = $("score").tBodies[0]; body.innerHTML = "";
+      if (!g.length) { body.innerHTML = '<tr><td colspan="7" class="state">No travellers match these filters. Pick another month or origin.</td></tr>'; $("metrics").innerHTML = ""; return; }
+      const best = g[0].rate, max = Math.max(...g.map((r) => r.rate));
+      const worth = (r) => 1e5 * r.share * f.lift / 100 * r.perRepeater;
+      g.forEach((r) => {
+        const s = segByName[r.segment], tr = el("tr");
+        const name = el("td", "seg-name"); name.append(s.trouble ? el("span", "tag " + (s.key === "cancelled" ? "bad" : "warn"), r.segment) : r.segment);
+        const rate = el("td", "n"); const rb = el("span", "rbar" + (s.trouble ? " bad" : "")); const bar = el("i");
+        bar.style.setProperty("--w", `${max ? 100 * r.rate / max : 0}%`); rb.append(bar, el("span", "", pct(r.rate))); rate.append(rb);
+        const gap = r.rate === best ? "Best" : `${fmt(100 * (r.rate - best), 1)} pp`;
+        const camp = D.views.segment_scorecard.find((x) => x.segment === r.segment)?.campaign || "";
+        tr.append(name, el("td", "n", fmt(r.travellers)), rate, el("td", "n", gap), el("td", "n", `₹${fmt(r.spend)}`), el("td", "n", lakh(worth(r))), el("td", "camp", camp));
+        body.append(tr);
+      });
+      const total = g.reduce((a, r) => a + r.travellers, 0);
+      const rep = g.reduce((a, r) => a + r.rate * r.travellers, 0);
+      const top = [...g].sort((a, b) => worth(b) - worth(a))[0];
+      const canc = g.find((r) => r.segment === "Operator cancelled");
+      const m = [
+        [fmt(total), "first-time travellers in this cohort", ""],
+        [pct(rep / total), `booked a second trip within ${f.win} days`, ""],
+        [canc ? pct(canc.rate) : "None", "of those whose first bus the operator cancelled", "bad"],
+        [lakh(worth(top)), `GMV from +${f.lift} pp in "${top.segment}", the biggest prize, per lakh new travellers`, "up"],
+      ];
+      $("metrics").innerHTML = "";
+      m.forEach(([v, k, c]) => { const d = el("div", "metric"); d.append(el("b", c, v), el("span", "", k)); $("metrics").append(d); });
+      $("score-meta").textContent = `${f.month ? new Date(f.month + "-01").toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "January to June 2026"} first trips${f.origin ? (f.origin === "metro" ? ", metro origin" : ", smaller-town origin") : ""}`;
+    }
+
+    function renderCurve() {
+      const rows = D.views.repeat_curve, W = 500, H = 320, L = 40, R = 350, T = 12, B = 290;
+      const tag = { "Operator cancelled": "Cancelled", "Refund trouble": "Refund trouble", "Primo, no trouble": "Primo", "Metro, no trouble": "Metro", "Smaller town, no trouble": "Smaller town" };
+      const ymax = Math.ceil(Math.max(...rows.map((r) => r.repeat_pct)) / 10) * 10;
+      const x = (w) => L + (w - 1) / 12 * (R - L), y = (v) => B - v / ymax * (B - T);
+      const color = { "Operator cancelled": "var(--neg)", "Refund trouble": "var(--warn)", "Primo, no trouble": "var(--text)", "Metro, no trouble": "var(--text-2)", "Smaller town, no trouble": "var(--today)" };
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative share booked again by week after the first trip, per segment">`;
+      for (let v = 0; v <= ymax; v += 10) svg += `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+      [1, 4, 8, 13].forEach((w) => (svg += `<text x="${x(w)}" y="${B + 18}" text-anchor="middle">week ${w}</text>`));
+      SEGS.forEach((s) => {
+        const pts = rows.filter((r) => r.segment === s.name).sort((a, b) => a.week - b.week);
+        if (!pts.length) return;
+        svg += `<polyline fill="none" stroke="${color[s.name]}" stroke-width="2" stroke-linejoin="round" points="${pts.map((p) => `${x(p.week)},${y(p.repeat_pct)}`).join(" ")}"/>`;
+        const last = pts[pts.length - 1];
+        svg += `<text class="end" x="${R + 8}" y="${y(last.repeat_pct) + 4}">${fmt(last.repeat_pct, 1)}% ${tag[s.name]}</text>`;
+      });
+      $("curve").innerHTML = svg + "</svg>";
+    }
+
+    function renderEvidence() {
+      const t = D.views.review_themes, max = Math.max(...t.map((r) => r.reviews)), n = t.reduce((a, r) => a + r.reviews, 0);
+      $("themes").innerHTML = "";
+      t.forEach((r) => {
+        const row = el("div", "th-row" + (["Cancellation", "Refund"].includes(r.theme) ? " hot" : ""));
+        const bar = el("i"); bar.style.width = `${100 * r.reviews / max}%`;
+        const wrap = el("span"); wrap.append(bar);
+        row.append(el("span", "", r.theme), wrap, el("span", "", `${r.reviews} of ${n}`));
+        $("themes").append(row);
+      });
+      const mc = Object.fromEntries(D.views.model_card.map((r) => [r.metric, r.value]));
+      $("model").innerHTML = "";
+      [[fmt(mc.auc_segment_baseline, 3), "AUC, segment alone"], [fmt(mc.auc_model, 3), "AUC, logistic model"],
+       [pct(mc.top20_share_baseline), "repeaters in the top 20%, segment alone"], [pct(mc.top20_share_model), "repeaters in the top 20%, model"]]
+        .forEach(([v, k]) => { const d = el("div"); d.append(el("b", "", v), el("span", "", k)); $("model").append(d); });
+      $("model-note").textContent = `Repeat-propensity model, tested on ${fmt(mc.test_travellers)} May and June first trips it never saw. It adds little over the segment itself, so the scorecard ships first.`;
+    }
+
+    // ---------- Load the data: loading, error and ready states ----------
+    function fail() {
+      tip("Couldn't load the sample. Reload the page to try again.");
+      $("score").tBodies[0].innerHTML = '<tr><td colspan="7" class="state">Couldn\'t load the sample data. Reload the page to try again.</td></tr>';
+    }
+    loadData().then((d) => {
+      D = d; cells = d.views.scorecard_cells;
+      const all = groupCells(cells, 90), c = all.find((r) => r.segment === "Operator cancelled");
+      const clean = all.filter((r) => !segByName[r.segment].trouble), ct = clean.reduce((a, r) => a + r.travellers, 0);
+      const cr = clean.reduce((a, r) => a + r.rate * r.travellers, 0) / ct, total = all.reduce((a, r) => a + r.travellers, 0);
+      $("st-num").textContent = pct(c.rate);
+      $("st-sub").textContent = `against ${pct(cr)} when the first trip went fine. Synthetic sample of ${fmt(total)} new travellers.`;
+      $("src-note").textContent = `Synthetic sample, not redBus data: ${fmt(total)} first-time travellers with first trips from January to June 2026, followed to 30 September. Cancellation, refund and repeat rates are my assumptions.`;
+      const upd = d.fetched_at ? new Date(d.fetched_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "unknown";
+      $("rev-meta").textContent = `Data last updated ${upd}, ${d.views.review_themes.reduce((a, r) => a + r.reviews, 0)} public reviews, first theme each mentions`;
+      [...new Set(cells.map((r) => r.cohort_month))].sort().forEach((m) =>
+        $("month").append(new Option(new Date(m + "-01").toLocaleDateString("en-IN", { month: "long", year: "numeric" }), m)));
+      document.querySelectorAll(".filters input, .filters select").forEach((i) => (i.oninput = i.onchange = () => { recompute(); track("step_done", { step: "filter_changed" }); }));
+      renderStories(); renderMail(); recompute(); renderCurve(); renderEvidence();
+      if (location.hash === "#team") showView("team");  // shareable link straight to the team view
+    }).catch(fail);
   </script>
   <script src="guide.js"></script>
   <script>
-    // Step-by-step guide ("Prototype page layout" item 8 in build_project.md): one step per tap of the main
-    // journey, then the view switch and "Check the numbers". See the top of guide.js for the step format.
+    const origin = () => document.querySelector("input[name=origin]:checked")?.value;
     Guide.init({
-      reset: () => {},
-      steps: [],
+      reset: () => {
+        showView("cust"); seg = "cancelled"; mode = "new"; state = "email";
+        $("m-new").checked = true; renderStories(); renderMail();
+        $("month").value = ""; $("o-all").checked = true; $("w90").checked = true; $("lift").value = 1; recompute();
+      },
+      steps: [
+        { el: "#mail .cta", text: "Tap \"See Primo buses to Jaipur\" in the email", why: "This traveller's first bus was cancelled. The scorecard sends an apology, the refund status and a safer bus, not a coupon.", done: () => state === "booked" },
+        { el: "label[for=m-today]", text: "Now tap \"Today's message\"", why: "The same traveller, with the one coupon everyone gets today.", done: () => mode === "today" },
+        { el: "#mail .cta", text: "Tap \"Book now\"", why: "See where the coupon leads.", done: () => mode === "today" && state === "search" },
+        { el: "label[for=s-town]", text: "Pick \"Smaller-town start, no trouble\"", why: "The biggest segment: 62% of redBus journeys start in smaller towns.", done: () => seg === "town" },
+        { el: "#viewtoggle", text: "Flip this switch to the redBus team view", why: "The scorecard behind each email: five segments, their repeat rate, and what a lift is worth.", done: () => !$("team").hidden },
+        { el: "label[for=o-town]", text: "Tap \"Smaller town\"", why: "Filter the cohort to smaller-town origins. Every number recomputes.", done: () => origin() === "smaller_town" },
+        { el: "#lift", text: "Drag the lift slider", why: "Size a bigger campaign lift in rupees, per lakh new travellers.", done: () => +$("lift").value !== 1 },
+        { el: ".verify ul", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>

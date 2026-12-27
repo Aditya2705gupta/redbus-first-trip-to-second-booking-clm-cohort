@@ -1,0 +1,8 @@
+metric,value
+train_travellers,10063.0
+test_travellers,4937.0
+test_repeat_rate,0.3344
+auc_segment_baseline,0.573
+auc_model,0.578
+top20_share_baseline,0.245
+top20_share_model,0.257
