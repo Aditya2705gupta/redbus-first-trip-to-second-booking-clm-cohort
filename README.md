@@ -3,7 +3,7 @@
 An independent project on **redBus**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by redBus.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Report:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://redbus-first-trip-to-second-booking.vercel.app  ·  **Report:** [report/report.pdf](report/report.pdf)
 
 > Synthetic traveller data, generated to match public facts. Findings are illustrative, not the company's real
 > numbers. The reviews and app ratings are live public data.
